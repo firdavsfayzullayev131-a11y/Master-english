@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speaking Club · 30 Days</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ff;--card:#fff;--tx:#1d1a33;--mut:#6b6790;--ac:#5b3fd6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121024;--card:#1e1b38;--tx:#eeecff;--mut:#a29dcc;--ac:#8b5cf6}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:16px}
+h1{font-size:22px}.c{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+button,a.b{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--card);color:var(--tx);cursor:pointer;text-decoration:none}
+.on{background:var(--ac)!important;color:#fff!important}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.row{display:flex;gap:6px;flex-wrap:wrap}
+.w{display:block;width:100%;text-align:left;margin:8px 0;border:1px solid var(--mut)}
+small{color:var(--mut)}
+</style></head><body><main id="m"></main>
+<script>
+// d: [mavzu, [[bo'lim, savol, oddiy javob]], "english=o'zbekcha;..."]
+const D=[
+["Evening · Money · Freedom",[
+["1.1","What do you usually do in the evening?","I usually relax at home. I have dinner with my family, then I read or listen to music. It helps me clear my mind."],
+["1.1","Do you prefer playing sports or watching sports?","I prefer playing sports. I often play football with my friends. It is fun and it keeps me healthy."],
+["1.1","Can you describe a park in your city?","There is a nice park in my city. It is big and green. People walk there and spend time with their families."],
+["1.2","What do you see in these pictures?","I can see two ways of paying. In one picture a woman is holding cash. In the other, someone is paying with a bank card."],
+["1.2","Which is more convenient: paying with cash or with a card?","I think a card is more convenient. It is fast and I do not need to carry much money."],
+["1.2","Do you think cash will disappear in the future?","I don't think so. Many people still rely on cash, especially in small shops."],
+["2","Tell me about a moment when you felt truly free. Why was it special? How did it affect you?","I felt truly free after my exams. I went for a walk in the park. It was special because I had no deadlines. After that, I started to take more breaks and keep a better balance."],
+["3","The differences between public and private transportation","Public transport is cheaper and it reduces traffic. However, it can be crowded. A private car is comfortable, but it is expensive. In my opinion, public transport is better for big cities."]],
+"unwind=dam olib, tinchlanmoq;productive=sermahsul;clear my mind=fikrni tiniqlashtirmoq;physically active=jismonan faol;stay healthy=sog‘lom bo‘lib qolmoq;refreshing atmosphere=tetiklashtiruvchi muhit;make a payment=to‘lov qilmoq;banknote=qog‘oz pul;cash=naqd pul;contactless=kontaktsiz;rely on=tayanmoq;disappear=yo‘qolmoq;deadline=oxirgi muddat;sense of freedom=erkinlik hissi;meaningful=mazmunli;traffic congestion=tirbandlik"],
+["Home · Books · Skills",[
+["1.1","Do you live in a house or a flat?","I live in a flat. It is convenient because it is close to public transport."],
+["1.1","Can you tell me about your first teacher?","My first teacher was very kind and supportive. She encouraged me and made me feel confident."],
+["1.1","Can you describe your house?","My house is not very big, but it is comfortable. In the evening our family gathers in the living room."],
+["1.2","What do you see in these pictures?","One person is reading a printed book near a bookshelf. In contrast, the other is using an electronic device."],
+["1.2","Which is better: reading printed books or e-books?","I prefer printed books because there are fewer distractions and I can concentrate."],
+["1.2","Do you think printed books will disappear?","No, I don't. E-books are handy, but many people still love real books."],
+["2","Tell me about a skill you have learned recently. How did you learn it? How will it help you?","Recently I learned to type fast. I practised every day. At first it was difficult, but I gradually improved. It will help me study and work efficiently."],
+["3","The use of phones should be prohibited in school areas","Phones can distract students, so a ban can help them study. On the other hand, parents want to contact their children. I think phones should be limited during lessons."]],
+"convenient=qulay;privacy=shaxsiy daxlsizlik;encourage=rag‘batlantirmoq;supportive=qo‘llab-quvvatlovchi;confident=o‘ziga ishongan;gather=yig‘ilmoq;concentrate=diqqatni jamlamoq;in contrast=aksincha;distraction=chalg‘ituvchi narsa;commute=ishga yoki o‘qishga qatnov;gradually=asta-sekin;efficient=samarali;patience=sabr;prohibit=taqiqlamoq;misuse=noto‘g‘ri foydalanish;enforce=ijrosini ta’minlamoq"],
+["Breakfast · Activities · Secrets",[
+["1.1","What do you usually eat for breakfast?","I usually eat eggs and bread and drink tea. It makes me feel energetic."],
+["1.1","Do you like any sports?","Yes, I like football. It teaches teamwork."],
+["1.1","Tell me about your favorite teacher.","My favorite teacher explains everything clearly. He treats students with respect."],
+["1.2","What do you see in these pictures?","In one picture people are playing a card game indoors. In the other, people with backpacks are hiking."],
+["1.2","Which do you prefer: indoor or outdoor activities?","I prefer outdoor activities because I can stay physically active and enjoy fresh air."],
+["1.2","Do you think people today spend less time outdoors?","Yes, I do. Smartphones and indoor entertainment take a lot of our time."],
+["2","Tell me about a secret you shared. Who did you share it with and why? How did it affect your relationship?","I told my best friend that I was worried about my future. I trust him, so I spoke openly. He listened and gave advice. Our friendship became deeper."],
+["3","Homework should be abolished at school","Without homework, students would have more time for hobbies. However, homework helps them remember lessons. I think schools should give less homework, not remove it."]],
+"energetic=g‘ayratli;teamwork=jamoaviy ish;treat=munosabatda bo‘lmoq;respect=hurmat;social activity=ijtimoiy mashg‘ulot;hike=piyoda sayr qilmoq;backpack=ryukzak;entertain=ko‘ngil ochmoq;recreation=hordiq;uncertain=ikkilangan;openly=ochiqchasiga;friendship=do‘stlik;abolish=bekor qilmoq;assignment=topshiriq;relaxation=dam olish;eliminate=yo‘q qilmoq"],
+["Room · Work · Confusion", [["1.1", "How is your room decorated?", "My room is simple. I have a desk and a bookshelf. It helps me concentrate."], ["1.1", "Have you got many books?", "Not very many, but I enjoy reading them in my free time. I learn new vocabulary."], ["1.1", "What is your favorite song?", "I like calm songs with a nice melody and meaningful lyrics."], ["1.2", "What do you see in these pictures?", "I can see people being active indoors and outdoors. One of them is exercising on a stationary bicycle."], ["1.2", "Which is better: working inside or outside?", "I think working inside is more convenient because the weather is not a problem."], ["1.2", "Will more people work indoors in the future?", "Yes, probably. Many jobs use computers, and remote work is popular."], ["2", "Describe a time when you felt confused about something important.", "I was confused when I had to choose my future studies. I compared my options and asked for advice. As a result, I felt more confident."], ["3", "Cities should limit cars and promote cycling", "Cycling reduces pollution and traffic. However, it is hard in bad weather. I think cities should build safe bike lanes."]], "melody=ohang;lyric=qo‘shiq matni;stationary bicycle=velotrenajyor;intense=shiddatli;remote=masofaviy;outcome=natija;complicate=murakkablashtirmoq;evaluate=baholamoq;urban area=shahar hududi;harmful=zararli"],
+["Computer · Games · Traditions", [["1.1", "Do you have a computer?", "Yes, I have a laptop. I rely on it for my studies."], ["1.1", "Tell me about your hometown.", "My hometown is small and friendly. The market is always energetic."], ["1.1", "What do you do with your friends?", "We talk, walk and play football. It strengthens our friendship."], ["1.2", "What do you see in these pictures?", "In one picture people are playing a board game. In the other, they are watching TV in a dimly lit room."], ["1.2", "Which do you prefer: board games or watching TV?", "I prefer board games because people interact and spend quality time together."], ["1.2", "Do people today spend too much time watching screens?", "I think so. Videos are very accessible, so it easily becomes a habit."], ["2", "Tell me about an important cultural tradition in your country.", "Navruz is very important. We cook traditional dishes and take part in celebrations. It helps preserve our heritage."], ["3", "A university degree is not necessary for success", "Some people succeed through determination and creativity. However, a degree gives knowledge for many jobs. It depends on your goal."]], "strengthen=mustahkamlamoq;leisure time=bo‘sh vaqt;passive=sust, passiv;interact=muloqot qilmoq;accessible=hammabop;preserve=asrab qolmoq;heritage=meros;take part=qatnashmoq;determination=qat’iyat;obtain=qo‘lga kiritmoq"],
+["Study · Eating · Time", [["1.1", "Do you work or are you a student?", "I am a student. I devote a lot of time to my exams."], ["1.1", "Do you like any foreign singers?", "Yes, I do. I admire singers whose songs show real emotion."], ["1.1", "What do you usually do at the weekends?", "I relax, recharge and spend time with my family."], ["1.2", "What do you see in these pictures?", "One picture shows a lively place where people eat out. The other shows a family meal at home."], ["1.2", "Which do you prefer: eating out or eating at home?", "I prefer eating at home. It is cheaper and I know the ingredients."], ["1.2", "Do people today eat out more than before?", "Yes. Modern life is busy, and cafés are convenient."], ["2", "A time when time passed very quickly or very slowly", "Time passed very quickly at my friend's birthday. We talked and laughed all evening, so I did not look at the clock."], ["3", "The government should ban gambling", "A ban can protect families from losing money. On the other hand, people may gamble illegally. I support strict limits."]], "devote=bag‘ishlamoq;admire=qoyil qolmoq;emotion=his-tuyg‘u;recharge=kuch to‘plamoq;lively=gavjum, jonli;gathering=yig‘in;intimate=samimiy;ingredient=masalliq;cuisine=oshxona (taomlar);preference=afzal ko‘rish"]];
+const m=document.getElementById('m');
+let done={};try{done=JSON.parse(localStorage.getItem('spk_done'))||{}}catch(e){}
+let day,tab,q,i,score;
+const words=()=>D[day][2].split(';').map(x=>x.split('='));
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function say(t){if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u)}}
+function home(){m.innerHTML=`<a class="b" href="index.html">← Bosh sahifa</a><h1>🎤 Speaking Club · 30 kun</h1><div class="g">${Array.from({length:30},(_,n)=>`<button class="${done[n]?'on':''}" ${D[n]?`onclick="openDay(${n})"`:'disabled style="opacity:.4"'}>${done[n]?'✓':''} ${n+1}</button>`).join('')}</div><p><small>Xira kunlar hali to‘ldirilmagan.</small></p>`}
+function openDay(n){day=n;show('s')}
+function show(t){tab=t;let h=`<button onclick="home()">← Kunlar</button><h1>Day ${day+1}: ${D[day][0]}</h1><div class="row">${[['s','Savollar'],['w','So‘zlar'],['t','Test']].map(([k,v])=>`<button class="${k==t?'on':''}" onclick="show('${k}')">${v}</button>`).join('')}</div>`;
+if(t=='s')h+=D[day][1].map(([p,a,b])=>`<details class="c"><summary><small>Part ${p}</small><br><b>${a}</b></summary><p>${b}</p></details>`).join('');
+if(t=='w')h+=words().map(([e,u])=>`<div class="c"><button aria-label="Tinglash" onclick="say('${e}')">🔊</button> <b>${e}</b> — ${u}</div>`).join('');
+m.innerHTML=h+'<div id="t"></div>';if(t=='t'){q=mix(words());i=0;score=0;ask()}}
+function ask(){const box=document.getElementById('t');
+if(i==q.length){const p=Math.round(score/q.length*100);if(p>=80){done[day]=1;try{localStorage.setItem('spk_done',JSON.stringify(done))}catch(e){}}
+box.innerHTML=`<div class="c"><h1>${p}%</h1>${p>=80?'Kun bajarildi ✅':'80% kerak, yana urinib ko‘ring.'}<br><button class="on" onclick="show('t')">Qayta</button></div>`;return}
+const ok=q[i][1],opt=mix([ok,...mix(words().filter(w=>w[1]!=ok)).slice(0,3).map(w=>w[1])]);
+box.innerHTML=`<div class="c"><small>${i+1}/${q.length}</small><h1>${q[i][0]}</h1></div>`;
+opt.forEach(o=>{const b=document.createElement('button');b.className='w';b.textContent=o;b.onclick=()=>{if(box.dataset.l)return;box.dataset.l=1;if(o==ok){score++;b.className='w on'}else b.textContent='✗ '+o+' (to‘g‘risi: '+ok+')';setTimeout(()=>{delete box.dataset.l;i++;if(tab=='t'&&box.isConnected)ask()},1100)};box.appendChild(b)})}
+home();
+</script><script src="studio.js"></script>
+</body></html>
