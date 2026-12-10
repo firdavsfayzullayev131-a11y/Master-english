@@ -4,7 +4,7 @@ Ingliz tili lug'atini o'rganish uchun ilova (PWA). Telefonga oddiy ilova kabi o'
 
 ## Ichidagi kontent
 
-- **Writing · 30 Days** (Home va Learning Tools → Writing bo'limi): *Record Writing 4.0* kitobidan 30 kun.
+- **Writing · 30 Days** (pastki menyudagi Writing bo‘limi): *Record Writing 4.0* kitobidan 30 kun.
   Har kunda Task 1.1, Task 1.2, Part 2 savoli + namunaviy javob, 647 ta so'z (o'zbekcha tarjima bilan).
 - Har kun: **Savollar** · **So'zlar** (🔊 talaffuz) · **Kartochkalar** · **Test** (80%+ → kun bajarildi).
 - Streak, XP va yodlangan so'zlar telefon xotirasida saqlanadi.
@@ -45,3 +45,8 @@ Ingliz tili lug'atini o'rganish uchun ilova (PWA). Telefonga oddiy ilova kabi o'
 - `essay.js` + `essay-data.js`: Essay Bank (Simon Corcoran, 24 mavzu, g‘oyalar + o‘zbekcha tarjima)
 - `profile.js`: Profil (umumiy %, faollik, boshqaruv paneli)
 - `pron.js` + `pron-data.js`: Pronunciation Lab (mikrofon bilan talaffuzni tekshirish)
+
+- `library.js`: Library (kitob qo‘shish, ochish, tahrirlash)
+- `book-data.js`: Multi-Level Speaking 4.0 kitobi, 30 test (Pronunciation Lab)
+- `movies.js`: Movie Clips (YouTube/fayl, British/American, subtitr)
+- `manager.js`: Mening mashqlarim (Articles, Dictation, Writing)

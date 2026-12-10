@@ -271,15 +271,15 @@ details h5{font-size:11px;font-weight:800;margin-top:10px;color:var(--ink)}
       <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 18a2 2 0 0 0 4 0z"/></svg>
       <i class="badge">2</i>
     </button>
-    <div class="me"><div class="av">🧑‍💻</div>
+    <div class="me"><div class="av hmAv">🧑‍💻</div>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
     </div>
   </header>
 
-  <button class="profile" data-go="soon">
-    <div class="av">🧑‍💻</div>
+  <button class="profile" data-go="profile">
+    <div class="av hmAv">🧑‍💻</div>
     <div class="pi">
-      <div class="nr"><span class="nm">Firdavs Fayzullayev</span><span class="chip">👑 Premium</span></div>
+      <div class="nr"><span class="nm" id="hmName">Firdavs Fayzullayev</span><span class="chip">👑 Premium</span></div>
       <div class="stats">
         <div class="st"><em>🔥</em><div><b id="stStreak">0</b><small>Streak</small></div></div>
         <span class="vr"></span>
@@ -337,11 +337,8 @@ details h5{font-size:11px;font-weight:800;margin-top:10px;color:var(--ink)}
     <div class="chart"><i></i><i></i><i></i><span class="s">⭐</span></div>
   </div>
 
-  <div class="sh"><span class="e">🎮</span><h3>Games &amp; Practice</h3><button class="sa" data-go="soon">See All</button></div>
+  <div class="sh"><span class="e">🎮</span><h3>Practice</h3><button class="sa" data-go="soon">See All</button></div>
   <div class="grid">
-    <button class="tile gl" data-go="soon"><span class="i">🏆</span>Vocabulary Battle</button>
-    <button class="tile gl" data-go="soon"><span class="i"><span class="ab"><b class="a">A</b><b class="b">B</b></span></span>Grammar Battle</button>
-    <button class="tile gl" data-go="soon"><span class="i">📖</span>Reading Battle</button>
     <button class="tile gl" data-go="soon"><span class="i">🎬</span>Movie Clips</button>
     <button class="tile gl" data-go="soon"><span class="i">📰</span>News Digest</button>
     <button class="tile gl" data-go="soon"><span class="i">📝</span>Essay Bank</button>
@@ -353,6 +350,7 @@ details h5{font-size:11px;font-weight:800;margin-top:10px;color:var(--ink)}
   <div class="sh"><span class="e">🎧</span><h3>Speaking &amp; Listening</h3><button class="sa" data-go="soon">See All</button></div>
   <div class="grid">
     <button class="tile gl" data-go="soon"><span class="i">🎙️</span>Pronunciation Lab</button>
+    <button class="tile gl" data-go="soon"><span class="i">🎤</span>Free Speaking</button>
     <button class="tile gl" data-go="soon"><span class="i">🎧</span>Dictation</button>
     <button class="tile gl" data-go="soon"><span class="i">🗣️</span>Shadowing</button>
     <button class="tile gl" data-go="soon"><span class="i">👫</span>Speaking Club</button>
@@ -392,10 +390,10 @@ const I={
   home:'<svg class="f" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
   lib:'<svg viewBox="0 0 24 24"><path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1z"/><path d="M12 6v14"/></svg>',
   cap:'<svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5" fill="none"/><path d="M22 9v6" fill="none"/></svg>',
-  battle:'<svg viewBox="0 0 24 24"><path d="M5 4l12 12M19 4L7 16M14 18l4-4M10 18l-4-4M17 17l3 3M7 17l-3 3"/></svg>',
+  wr:'<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',
   me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
 };
-const items=[['home','Home','home'],['lib','Library','course'],['mid','Learn','tools'],['battle','Battle','soon'],['me','Profile','soon']];
+const items=[['home','Home','home'],['lib','Library','library'],['mid','Learn','tools'],['wr','Writing','course'],['me','Profile','profile']];
 const navOn={home:'home',tools:'tools',course:'course',day:'course'};
 const nav=cur=>'<nav class="nav">'+items.map(([ic,label,go])=>{
   const on=go===navOn[cur]?' on':'';
@@ -434,6 +432,7 @@ const V=id=>document.querySelector('#'+id+' .v');
 const back=to=>`<button class="gc" data-go="${to}" aria-label="Orqaga">‹</button>`;
 
 function refreshStats(){
+  try{const n=JSON.parse(localStorage.getItem('pf_name')),a=JSON.parse(localStorage.getItem('pf_avatar'));if(n)document.getElementById('hmName').textContent=n;if(a)document.querySelectorAll('.hmAv').forEach(e=>{e.style.background='url('+a+') center/cover';e.textContent=''})}catch(e){}
   document.getElementById('stStreak').textContent=streakNow();
   document.getElementById('stXp').textContent=S.xp;
   document.getElementById('keepTxt').textContent=`${doneCount()}/30 kun · ${knownCount()} ta so‘z yodlandi`;
@@ -448,6 +447,7 @@ function rCourse(){
   V('course').innerHTML=`
   <div class="hd">${back('home')}<div class="tt"><h1>Writing · 30 Days</h1><div class="sub2">Record Writing 4.0 · savollar, javoblar, so‘zlar</div></div></div>
   <div class="sum"><div><b>${doneCount()}/30</b><small>Kun</small></div><div><b>${knownCount()}</b><small>So‘z yodlandi</small></div><div><b>${streakNow()}🔥</b><small>Streak</small></div></div>
+  <button class="btn ghost" data-go="mine" data-arg="writing" style="margin:0 0 12px">➕ Mening writing mashqlarim</button>
   ${DAYS.map(d=>{const r=S.days[d.n]||{};const cls=r.done?' done':d.n===cur?' cur':'';
     return `<button class="dl${cls}" data-go="day" data-arg="${d.n}"><span class="num"><small>DAY</small>${d.n}</span><span class="dx"><b>${esc(d.title)}</b><span>${esc(d.blog)} · ${d.words.length} so‘z</span></span><span class="st">${r.done?'✅ '+r.best+'%':r.best!=null?r.best+'%':d.n===cur?'▶':''}</span></button>`}).join('')}`;
 }
@@ -581,6 +581,9 @@ function show(id,arg){
 }
 function go(id,arg){
   if(id==='soon'){say('Tez orada');return}
+  if(id==='mine'){window.openMine&&openMine(arg);return}
+  if(id==='library'){window.openLibrary&&openLibrary();return}
+  if(id==='profile'){window.openProfile?openProfile():say('Avval tizimga kiring');return}
   if(id==='day'&&arg&&+arg!==dayN)dayTab='q';
   history.pushState({id,arg},'');show(id,arg);
 }
@@ -611,9 +614,13 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 <script src="profile.js"></script>
 <script src="dictation.js"></script>
 <script src="pron-data.js"></script>
+<script src="book-data.js"></script>
 <script src="pron.js"></script>
 <script src="essay-data.js"></script>
 <script src="essay.js"></script>
+<script src="library.js"></script>
+<script src="movies.js"></script>
+<script src="manager.js"></script>
 <script src="studio.js"></script>
 </body>
 </html>

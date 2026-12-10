@@ -1,5 +1,5 @@
 // Yangilanish chiqarganda CACHE nomidagi raqamni oshiring (v1 -> v2)
-const CACHE = 'vocab-master-v9';
+const CACHE = 'vocab-master-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -16,7 +16,10 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './library.js',
+  './book-data.js',
+  './movies.js',
+  './manager.js'
 ];
 
 self.addEventListener('install', (e) => {
