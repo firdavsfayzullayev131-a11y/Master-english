@@ -59,7 +59,7 @@ function home(){stopRec();const h=hist();
    +'<h3>🔁 Ko‘p xato qilingan so‘zlar</h3><div id="ms"></div>');
   $('#x').onclick=()=>{root.style.display='none'};
   root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{put('pr_lang',b.dataset.l);home()});
-  root.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>day(+b.dataset.d));$('#fr').onclick=free;$('#fs').onclick=freeSpeak;root.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>bookTest(+b.dataset.b));
+  root.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>day(+b.dataset.d));$('#fr').onclick=free;$('#fs').onclick=freeSpeak;root.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>wDay(+b.dataset.w));root.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>bookTest(+b.dataset.b));
   const m=Object.entries(get('pr_miss',{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
   $('#ms').innerHTML=m.length?m.map(([w,n])=>'<div class="c row" style="justify-content:space-between"><span><b>'+esc(w)+'</b> <small>'+n+' marta xato</small></span><button class="g" data-w="'+esc(w)+'">🔊</button></div>').join(''):'<p class="mut">Hali yo‘q.</p>';
   root.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>say(b.dataset.w,.7))}
@@ -99,12 +99,35 @@ async function result(id,text,heard){const E=DX.norm(text),T=DX.norm(heard),ops=
 function drill(btn){stopRec();const w=btn.dataset.t,box=btn.closest('.c').querySelector('.dr');box.textContent='🎙 Faqat shu so‘zni ayting…';
   listen(false,null,(t)=>{const T=DX.norm(t);const okk=T.includes(DX.norm(w)[0]);box.innerHTML=t?(okk?'<span class="w ok">✅ To‘g‘ri! Eshitildi: '+esc(t)+'</span>':'<span class="w no">❌ Eshitildi: “'+esc(t)+'”. Namunani tinglab yana urinib ko‘ring.</span>'):'<span class="mut">Eshitilmadi, qayta urinib ko‘ring.</span>';if(okk){const m=get('pr_miss',{});if(m[w]>1)m[w]--;put('pr_miss',m)}})}
 
+
+const plain=h=>{const e=document.createElement('div');e.innerHTML=h;return e.textContent.replace(/\s+/g,' ').trim()};
+function wItems(d){return d.tasks.filter(t=>t.ans&&t.ans.length).map(t=>({l:t.label,q:(t.q||t.task||t.label),a:plain(t.ans.join(' '))}))}
+function wDay(n){const d=DAYS[n-1],it=wItems(d),h=hist();view('<button id="b" class="g">←</button><h2>Writing · Day '+n+'</h2><p class="mut">'+esc(d.title)+'</p>'+it.map((x,i)=>{const r=h['w'+n+'-'+i];return '<button class="pc" data-i="'+i+'"><span class="n" style="'+(r&&r.best>=80?'background:#16a34a':'')+'">'+(r?r.best+'%':i+1)+'</span><span>'+esc(x.q.length>95?x.q.slice(0,95)+'…':x.q)+'<br><small>'+esc(x.l)+(r?' · '+r.n+' urinish':'')+'</small></span></button>'}).join(''));
+  $('#b').onclick=home;root.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>practice('w'+n+'-'+b.dataset.i,it[+b.dataset.i].l+' · '+it[+b.dataset.i].q,it[+b.dataset.i].a,()=>wDay(n)))}
+function offline(mic){const Rc=R();if(!Rc)return alert('Bu brauzer qo‘llamaydi. Android’da Chrome ishlating.');
+  const r=new Rc();r.lang=lang();r.continuous=true;r.interimResults=true;r.maxAlternatives=1;const segs=[],t0=Date.now();let stop=false,live='';rec=r;
+  const lv=$('#live');lv.style.display='block';mic.textContent='⏹ To‘xtatish va tekshirish';mic.className='big rec';
+  r.onresult=e=>{live='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)segs.push({t:x[0].transcript.trim(),c:x[0].confidence||0});else live+=x[0].transcript}lv.textContent='🎙 '+(segs.map(s=>s.t).join(' ')+' '+live).trim()};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){stop=true;alert('Mikrofonga ruxsat bering')}};
+  r.onend=()=>{if(!stop&&Date.now()-t0<240000){try{r.start();return}catch(e){}}if(live&&!segs.length)segs.push({t:live.trim(),c:0});rec=null;lv.style.display='none';mic.textContent='🎙️ Qayta boshlash';mic.className='big';mic.onclick=()=>freeSpeak();report(segs.filter(s=>s.t),(Date.now()-t0)/60000)};
+  mic.onclick=()=>{stop=true;try{r.stop()}catch(e){}};try{r.start()}catch(e){}}
+function report(segs,min){const el=$('#res');if(!segs.length)return el.innerHTML='<div class="c">Ovoz eshitilmadi. Mikrofonga yaqinroq va aniqroq gapiring.</div>';
+  const txt=segs.map(s=>s.t).join(' '),w=txt.toLowerCase().match(/[a-z']+/g)||[],fill=w.filter(x=>/^(um|uh|er|erm)$/.test(x)).length,wpm=Math.round(w.length/Math.max(min,.1)),uq=new Set(w).size;
+  const cs=segs.filter(s=>s.c>0),avg=cs.length?Math.round(cs.reduce((a,s)=>a+s.c*s.t.split(' ').length,0)/cs.reduce((a,s)=>a+s.t.split(' ').length,0)*100):0,col=c=>c>=.85?'#14532d;color:#86efac':c>=.7?'#78350f;color:#fcd34d':'#7f1d1d;color:#fca5a5';
+  window.pfLog&&window.pfLog('pron');window.__seg=segs;
+  el.innerHTML='<h3>📊 Aniqlik: '+avg+'%</h3><div class="bar"><i style="width:'+avg+'%;background:'+(avg>=85?'#16a34a':avg>=70?'#f59e0b':'#dc2626')+'"></i></div><p class="mut">Bu ball tizim sizni qanchalik aniq tushunganini ko‘rsatadi: aniq talaffuz yuqori ball beradi.</p>'
+   +'<div class="c" style="line-height:2.1">'+segs.map(s=>'<span class="w" style="background:'+col(s.c||0)+'">'+esc(s.t)+(s.c?' <small style="display:inline;color:inherit">'+Math.round(s.c*100)+'%</small>':'')+'</span>').join(' ')+'</div>'
+   +'<div class="row"><div class="c">So‘zlar: <b>'+w.length+'</b></div><div class="c">Tezlik: <b>'+wpm+'</b>/daq</div><div class="c">Turli so‘z: <b>'+uq+'</b></div><div class="c">Filler: <b>'+fill+'</b></div></div>'
+   +(segs.some(s=>s.c&&s.c<.85)?'<h3>🎯 Qayta aytib ko‘ring</h3>'+segs.map((s,i)=>s.c&&s.c<.85?'<div class="c"><b>'+esc(s.t)+'</b><div class="row"><button class="g" data-ps="'+i+'">🔊 Namuna</button><button class="g" data-pr="'+i+'">🎯 Aytib ko‘r</button></div><div class="dr"></div></div>':'').join(''):'<div class="c">🎉 Hamma jumlalar aniq chiqdi!</div>')
+   +'<small>Ravon nutq ≈ 110–150 so‘z/daq. Grammatika va chuqur talaffuz tahlili uchun egasi Boshqaruv markazida AI kalitini kiritsin.</small>';
+  root.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>say(segs[+b.dataset.ps].t,.8));
+  root.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const x=segs[+b.dataset.pr],box=b.closest('.c').querySelector('.dr');box.textContent='🎙 Ayting…';listen(false,null,t=>{if(!t)return box.textContent='Eshitilmadi';const ops=DX.align(DX.norm(x.t),DX.norm(t)),ok=ops.filter(o=>o.k==='ok').length;box.innerHTML=ops.filter(o=>o.k!=='extra').map(o=>'<span class="w '+(o.k==='ok'?'ok':'no')+'">'+esc(o.e)+'</span>').join(' ')+' <small>'+Math.round(ok/DX.norm(x.t).length*100)+'%</small>'})})}
 function bookTest(n){const d=SPK_BOOK[n-1],h=hist();
-  view('<button id="b" class="g">←</button><h2>Test '+n+'</h2><p class="mut">'+esc(d.t)+'</p>'+d.q.map((q,i)=>{const r=h['b'+n+'-'+i];return '<button class="pc" data-i="'+i+'"><span class="n" style="'+(r&&r.best>=80?'background:#16a34a':'')+'">'+(r?r.best+'%':q.p)+'</span><span>'+esc(q.q.length>95?q.q.slice(0,95)+'…':q.q)+'<br><small>Part '+q.p+(r?' · '+r.n+' urinish':'')+'</small></span></button>'}).join(''));
+  view('<button id="b" class="g">←</button><h2>Test '+n+'</h2><p class="mut">'+esc(d.t)+'</p>'+d.q.map((q,i)=>{const r=h['b'+n+'-'+i];return '<button class="pc" data-i="'+i+'"><span class="n" style="'+(r&&r.best>=80?'background:#16a34a':'')+'">'+(r?r.best+'%':q.p)+'</span><span>'+esc(q.q.length>95?q.q.slice(0,95)+'…':q.q)+'<br><small>Part '+q.p+(r?' · '+r.n+' urinish':'')+'</small></span></button>'}).join('')+(window.spkExtra?spkExtra(n):''));
   $('#b').onclick=home;root.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>practice('b'+n+'-'+b.dataset.i,d.q[+b.dataset.i].q,d.q[+b.dataset.i].a,()=>bookTest(n)))}
 const MODEL=()=>localStorage.st_gmodel||'gemini-3.8-flash';
 function freeSpeak(){stopRec();const key=localStorage.st_gkey,ai=!!key&&!!window.MediaRecorder;
-  view('<button id="b" class="g">←</button><h2>🎤 Erkin gapirish</h2><p class="mut">'+(ai?'Audio yozib olinadi va AI (Gemini) talaffuz, ravonlik va grammatikani tahlil qiladi. Internet kerak.':'Gemini kaliti kiritilmagan, shuning uchun oddiy rejim: gapingiz matnga aylantiriladi. To‘liq talaffuz tahlili uchun Studio → “AI va zaxira” bo‘limiga kalit kiriting.')+'</p>'
+  view('<button id="b" class="g">←</button><h2>🎤 Erkin gapirish</h2><p class="mut">'+(ai?'Audio yozib olinadi va AI (Gemini) talaffuz, ravonlik va grammatikani tahlil qiladi. Internet kerak.':'Gapingiz jumlama-jumla tekshiriladi: qaysi jumla aniq, qaysi biri noaniq chiqqanini ko‘rasiz va noaniqlarini qayta aytib mashq qilasiz.')+'</p>'
    +'<input id="tp" placeholder="Mavzu (ixtiyoriy), masalan: My hometown" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;font:16px system-ui;margin:8px 0"><button id="mic" class="big">🎙️ Gapirishni boshlash</button><div class="c" id="live" style="display:none"></div><div id="res"></div>');
   $('#b').onclick=()=>{stopRec();home()};const mic=$('#mic');let on=false,mr=null,ch=[],t0=0,tm;
   const stop=()=>{if(mr&&mr.state!=='inactive')mr.stop();else stopRec()};
@@ -112,8 +135,7 @@ function freeSpeak(){stopRec();const key=localStorage.st_gkey,ai=!!key&&!!window
     if(ai){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});ch=[];mr=new MediaRecorder(st);mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
       mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(tm);on=false;mic.textContent='🎙️ Qayta yozish';mic.className='big';$('#live').style.display='none';analyse(new Blob(ch,{type:mr.mimeType||'audio/webm'}),$('#tp').value.trim())};
       mr.start();t0=Date.now();on=true;mic.textContent='⏹ To‘xtatish va tekshirish';mic.className='big rec';const lv=$('#live');lv.style.display='block';lv.textContent='🔴 Yozilmoqda… (eng ko‘pi 3 daqiqa)';tm=setTimeout(stop,180000)}catch(e){alert('Mikrofonga ruxsat bering')}return}
-    on=true;mic.textContent='⏹ To‘xtatish';mic.className='big rec';const lv=$('#live');lv.style.display='block';t0=Date.now();
-    const r=listen(true,t=>{lv.textContent='🎙 '+(t||'…')},(t)=>{on=false;mic.textContent='🎙️ Qayta boshlash';mic.className='big';lv.style.display='none';simple(t,(Date.now()-t0)/60000)});if(!r){on=false;mic.textContent='🎙️ Gapirishni boshlash';mic.className='big'}}}
+    offline(mic)}}
 function simple(t,min){const el=$('#res');if(!t)return el.innerHTML='<div class="c">Ovoz eshitilmadi. Mikrofonga yaqinroq gapiring.</div>';
   const w=t.toLowerCase().match(/[a-z']+/g)||[],fill=w.filter(x=>/^(um|uh|er|erm|like)$/.test(x)).length,wpm=Math.round(w.length/Math.max(min,.1)),uq=new Set(w).size;
   el.innerHTML='<h3>📝 Siz aytgan matn</h3><div class="c">'+esc(t)+'</div><div class="row"><div class="c">So‘zlar: <b>'+w.length+'</b></div><div class="c">Tezlik: <b>'+wpm+'</b> so‘z/daq</div><div class="c">Turli so‘zlar: <b>'+uq+'</b></div><div class="c">Filler: <b>'+fill+'</b></div></div><small>Ravon nutq taxminan 110–150 so‘z/daqiqa. Eshitilmagan yoki boshqa so‘zga o‘xshab chiqqan joylar talaffuzi noaniq bo‘lishi mumkin.</small>'}
