@@ -1,5 +1,5 @@
 // Yangilanish chiqarganda CACHE nomidagi raqamni oshiring (v1 -> v2)
-const CACHE = 'vocab-master-v8';
+const CACHE = 'vocab-master-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,9 @@ const ASSETS = [
   './dictation.js',
   './dictation-data.js',
   './essay.js',
+  './profile.js',
+  './pron.js',
+  './pron-data.js',
   './essay-data.js',
   './manifest.webmanifest',
   './icon-192.png',

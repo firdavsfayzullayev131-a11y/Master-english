@@ -132,7 +132,7 @@ function finish(S){stop();const e=exo(),segs=e.seg;let ok=0,total=0;const reason
   segs.forEach((sg,i)=>{const q=S.res[i]||evalSeg(sg,'');total+=q.total;ok+=q.ok;
     q.ops.forEach(o=>{if(o.k==='ok')return;const k=why(o.e,o.t,o.k);reasons[k]=(reasons[k]||0)+1;if(o.e&&!words.has(o.e))words.set(o.e,{t:o.t,k})})});
   const pc=Math.round(ok/Math.max(1,total)*100),pr=prog('dict'),key=pk(PART,EX);
-  if(pr[key]==null||pc>pr[key]){pr[key]=pc;put('dx_prog',pr)}
+  if(pr[key]==null||pc>pr[key]){pr[key]=pc;put('dx_prog',pr)}window.pfLog&&window.pfLog('dict');
   const rs=Object.entries(reasons).sort((a,b)=>b[1]-a[1]),mx=rs.length?rs[0][1]:1;
   view('<div class="row"><button id="b" class="g">←</button></div><h2>'+(pc>=80?'🎉':'📊')+' Natija: '+pc+'%</h2><p class="mut">Part '+PART+' · Mashq '+EX+' — '+ok+' / '+total+' so‘z to‘g‘ri'+(pc>=80?' · mashq bajarildi ✅':' · 80% kerak')+'</p><div class="bar"><i style="width:'+pc+'%;background:'+(pc>=80?'#16a34a':'#f59e0b')+'"></i></div>'
    +(rs.length?'<h3>Nega topilmadi? (tahlil)</h3><div class="c">'+rs.map(([k,n])=>'<div class="rs"><span style="width:150px;flex:none">'+WHY[k][0]+' '+WHY[k][1]+'</span><div class="bar"><i style="width:'+n/mx*100+'%"></i></div><b>'+n+'</b></div><small style="display:block;margin:-4px 0 6px">'+WHY[k][2]+'</small>').join('')+'</div>':'<div class="c">Xato yo‘q — ajoyib! 👏</div>')
@@ -155,7 +155,7 @@ function shadow(){const e=exo(),segs=e.seg;let rate=.85,gap=0,loop=false;
    +'<div class="row"><button id="pa" style="flex:1" class="big">▶️ Boshlash</button><button id="st" class="g">⏹</button></div><div id="tx" style="margin-top:8px">'+segs.map((s,i)=>segHTML(s,i,true)).join('')+'</div>'
    +'<small>Gapni bosing — shu joydan o‘qiladi. 🎙 — o‘zingiz aytib tekshiring (Chrome).</small>'
    +'<div class="row" style="margin-top:12px"><button id="dn" class="ok">✓ Bajardim</button>'+(EX<25?'<button id="ne" class="g">Keyingi mashq ›</button>':'')+'</div>');
-  const tx=$('#tx');const mark=()=>{const pr=prog('shadow');pr[pk(PART,EX)]=1;put('dx_shadow',pr)};
+  const tx=$('#tx');const mark=()=>{window.pfLog&&window.pfLog('shadow');const pr=prog('shadow');pr[pk(PART,EX)]=1;put('dx_shadow',pr)};
   const run=from=>playSegs(tx,segs,from,{rate,gap:gap?1.15:0,loop,onend:mark});
   on('#b',()=>{stop();grid(PART)});on('#pa',()=>run(0));on('#st',stop);on('#dn',()=>{mark();$('#dn').textContent='✅ Saqlandi'});on('#ne',()=>{EX++;shadow()});
   $('#lp').onchange=e=>loop=e.target.checked;
@@ -165,5 +165,6 @@ function shadow(){const e=exo(),segs=e.seg;let rate=.85,gap=0,loop=false;
   tx.querySelectorAll('.mic').forEach(b=>b.onclick=ev=>{ev.stopPropagation();stop();const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Bu brauzer qo‘llamaydi (Chrome’da sinang)');
     const i=+b.dataset.m,out=b.parentNode.querySelector('.mr');const r=new R();r.lang='en-GB';r.onresult=ev=>{const q=evalSeg(segs[i],ev.results[0][0].transcript);out.innerHTML=opsHTML(q.ops)+' <small>'+q.ok+'/'+q.total+'</small>'};r.onerror=()=>out.textContent='Eshitilmadi, qayta urinib ko‘ring';out.textContent='🎙 Tinglayapman…';r.start()})}
 
+window.DX={norm,align,why,WHY,lev};
 window.openDict=k=>{if(!window.DICT)return alert('Ma’lumot yuklanmadi');KIND=k||'dict';top()};
 })();

@@ -1,0 +1,100 @@
+/* Pronunciation Lab: mikrofon orqali speaking javobini tekshirish. Ma'lumot: pron-data.js (window.SPK). Dictation.js ichidagi window.DX yordamchilari kerak. */
+(()=>{
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const css=document.createElement('style');
+css.textContent=`#pn{position:fixed;inset:0;z-index:10000;background:#17132f;color:#fff;overflow:auto;padding:16px 16px 60px;font:16px/1.5 system-ui,sans-serif;display:none}
+#pn>div{max-width:620px;margin:auto}#pn h2{margin:10px 0 4px;font-size:22px}#pn h3{margin:18px 0 6px;font-size:16px;color:#c9c0ff}
+#pn button{font:inherit;border:0;border-radius:12px;padding:10px 14px;margin:3px 2px;background:#6d4aff;color:#fff;cursor:pointer}#pn button.g{background:#2f2a57}#pn button.big{display:block;width:100%;padding:14px;font-weight:700}#pn button.rec{background:#dc2626}
+#pn .mut,#pn small{color:#a29dcc}#pn .c{background:#241f45;border-radius:14px;padding:12px 14px;margin:8px 0}#pn textarea{width:100%;box-sizing:border-box;min-height:110px;padding:12px;border-radius:12px;border:0;font:16px system-ui;background:#fff;color:#111;margin:8px 0}
+#pn .pc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#241f45;padding:13px 14px;border-radius:16px;margin:7px 0}#pn .pc .n{flex:none;width:40px;height:40px;border-radius:12px;background:#6d4aff;display:grid;place-items:center;font-weight:800}
+#pn .w{display:inline-block;margin:2px 2px;padding:1px 6px;border-radius:7px;font-weight:600}#pn .w.ok{background:#14532d;color:#86efac}#pn .w.no{background:#7f1d1d;color:#fca5a5}#pn .w.no small{display:block;font-weight:400;font-size:11px;color:#fecaca;line-height:1.1}
+#pn .bar{height:10px;background:#2f2a57;border-radius:6px;overflow:hidden;margin:8px 0}#pn .bar i{display:block;height:100%}#pn .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#pn .tip{margin:4px 0 0;padding-left:18px;color:#d8d2ff;font-size:14px}#pn .ipa{color:#fcd34d;font-family:"Noto Sans","DejaVu Sans",system-ui}`;
+document.head.append(css);
+const root=document.createElement('div');root.id='pn';document.body.append(root);
+const $=s=>root.querySelector(s);
+const view=h=>{root.style.display='block';root.innerHTML='<div>'+h+'</div>';root.scrollTop=0};
+const R=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,voices=[];try{const lv=()=>voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
+const say=(t,rate)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang();u.rate=rate||.9;const v=voices.find(v=>v.lang.replace('_','-').toLowerCase()===lang().toLowerCase());if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+const lang=()=>get('pr_lang','en-GB');
+const stopRec=()=>{try{rec&&rec.stop()}catch(e){}rec=null};
+/* mikrofon: onLive(matn) tinglash paytida, onDone(matn) tugagach */
+function listen(cont,onLive,onDone){const Rc=R();if(!Rc){alert('Bu brauzer mikrofon orqali tekshirishni qo‘llamaydi. Android’da Chrome’dan foydalaning.');return null}
+  const r=new Rc();r.lang=lang();r.continuous=!!cont;r.interimResults=true;r.maxAlternatives=1;let fin='',live='',done=false;
+  r.onresult=e=>{live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else live+=t}onLive&&onLive((fin+live).trim())};
+  const end=err=>{if(done)return;done=true;rec=null;onDone((fin+live).trim(),err)};
+  r.onend=()=>end();r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return end();if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Mikrofonga ruxsat bering (brauzer sozlamalari).');end(e.error)};
+  try{r.start()}catch(e){return null}rec=r;return r}
+/* IPA (internet bo'lsa) */
+async function ipa(w){const c=get('pr_ipa',{});if(w in c)return c[w];try{const r=await fetch('https://api.dictionaryapi.dev/v2/entries/en/'+encodeURIComponent(w));if(!r.ok)throw 0;const j=await r.json();let p='';for(const e of j){p=e.phonetic||((e.phonetics||[]).find(x=>x.text)||{}).text||'';if(p)break}c[w]=p;put('pr_ipa',c);return p}catch(e){return ''}}
+const syl=w=>(w.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy]+$|[^aeiouy](?=[^aeiouy]))?/gi)||[w]).join('·');
+function tips(w){const t=[];
+  if(/th/.test(w))t.push('<b>th</b> — til uchini tishlar orasiga qo‘ying: <i>think</i> /θ/ (jarangsiz), <i>this</i> /ð/ (jarangli). “t”, “s” yoki “z” demang.');
+  if(/^wh?[aeiouy]/.test(w)||/[aeiou]w[aeiou]/.test(w))t.push('<b>w</b> — lablarni yumaloqlab ayting, pastki lab tishga tegmasin (“v” emas).');
+  if(/v/.test(w))t.push('<b>v</b> — pastki labni yuqori tishlarga yengil tekkizing (“w” emas).');
+  if(/ng\b|ngs?$/.test(w))t.push('<b>-ng</b> — burun tovushi /ŋ/; oxirida “g” ni alohida aytmang.');
+  if(/ed$/.test(w)&&w.length>3)t.push('<b>-ed</b> — /t/ (worked), /d/ (played) yoki /ɪd/ (wanted, needed). Oxirini yutib yubormang.');
+  if(/[^s]s$/.test(w)&&w.length>3)t.push('<b>-s</b> oxiri — /s/, /z/ yoki /ɪz/; oxirgi tovushni aniq ayting.');
+  if(/tion|sion/.test(w))t.push('<b>-tion/-sion</b> — “shn” (/ʃn/) deb o‘qiladi.');
+  if(/^h/.test(w))t.push('<b>h</b> — nafasni yengil chiqaring /h/, “x” kabi qattiq emas.');
+  if(/r/.test(w))t.push('<b>r</b> — til uchi tanglayga tegmaydi, tilni biroz orqaga tortib ayting.');
+  if(/ough|augh/.test(w))t.push('<b>ough/augh</b> — har xil o‘qiladi (though, through, enough) — lug‘atdan tekshiring.');
+  if(/^(kn|wr|gn|ps)/.test(w))t.push('Boshidagi birinchi harf aytilmaydi (<i>know, write</i>).');
+  if(w.length>=7)t.push('Uzun so‘z — bo‘g‘inlarga bo‘lib ayting: <b>'+esc(syl(w))+'</b>, urg‘uni toping.');
+  if(!t.length)t.push('So‘zni sekin, bo‘g‘inlab (<b>'+esc(syl(w))+'</b>) ayting, so‘ng tezlating.');return t}
+const hist=()=>get('pr_hist',{});
+function saveRes(id,score,miss){const h=hist(),o=h[id]||{best:0,n:0};o.best=Math.max(o.best,score);o.last=score;o.n++;o.d=new Date().toISOString().slice(0,10);h[id]=o;put('pr_hist',h);
+  const m=get('pr_miss',{});miss.forEach(w=>m[w]=(m[w]||0)+1);put('pr_miss',m);window.pfLog&&window.pfLog('pron')}
+
+/* ---------- ekranlar ---------- */
+function home(){stopRec();const h=hist();
+  view('<button id="x" class="g">✕ Yopish</button><h2>🎙️ Pronunciation Lab</h2><p class="mut">Speaking javobini mikrofonga ayting — qaysi so‘z noto‘g‘ri chiqqanini va qanday aytilishini ko‘rsatamiz.</p>'
+   +'<div class="row"><small>Urg‘u:</small><button class="g" data-l="en-GB" style="'+(lang()==='en-GB'?'background:#6d4aff':'')+'">🇬🇧 British</button><button class="g" data-l="en-US" style="'+(lang()==='en-US'?'background:#6d4aff':'')+'">🇺🇸 American</button></div>'
+   +'<h3>🗣️ Speaking Club javoblari</h3>'+SPK.map(d=>{const dn=d.q.filter((_,i)=>h['s'+d.n+'-'+i]).length;return '<button class="pc" data-d="'+d.n+'"><span class="n">'+d.n+'</span><span><b>Day '+d.n+'</b> · '+esc(d.t)+'<br><small>'+dn+' / '+d.q.length+' mashq qilingan</small></span></button>'}).join('')
+   +'<h3>✍️ O‘z matningiz</h3><button class="pc" id="fr"><span class="n">✎</span><span><b>Erkin matn</b><br><small>Istalgan inglizcha matnni kiriting va ayting</small></span></button>'
+   +'<h3>🔁 Ko‘p xato qilingan so‘zlar</h3><div id="ms"></div>');
+  $('#x').onclick=()=>{root.style.display='none'};
+  root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{put('pr_lang',b.dataset.l);home()});
+  root.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>day(+b.dataset.d));$('#fr').onclick=free;
+  const m=Object.entries(get('pr_miss',{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $('#ms').innerHTML=m.length?m.map(([w,n])=>'<div class="c row" style="justify-content:space-between"><span><b>'+esc(w)+'</b> <small>'+n+' marta xato</small></span><button class="g" data-w="'+esc(w)+'">🔊</button></div>').join(''):'<p class="mut">Hali yo‘q.</p>';
+  root.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>say(b.dataset.w,.7))}
+function day(n){const d=SPK[n-1],h=hist();
+  view('<button id="b" class="g">←</button><h2>Day '+n+' · '+esc(d.t)+'</h2>'+d.q.map((q,i)=>{const r=h['s'+n+'-'+i];return '<button class="pc" data-i="'+i+'"><span class="n" style="'+(r&&r.best>=80?'background:#16a34a':'')+'">'+(r?r.best+'%':q.p)+'</span><span>'+esc(q.q)+'<br><small>Part '+q.p+(r?' · '+r.n+' urinish':'')+'</small></span></button>'}).join(''));
+  $('#b').onclick=home;root.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>practice('s'+n+'-'+b.dataset.i,d.q[+b.dataset.i].q,d.q[+b.dataset.i].a,()=>day(n)))}
+function free(){view('<button id="b" class="g">←</button><h2>✎ Erkin matn</h2><textarea id="t" placeholder="Inglizcha matn…"></textarea><button id="go" class="big">Boshlash</button>');
+  $('#b').onclick=home;$('#go').onclick=()=>{const t=$('#t').value.trim();if(t.split(/\s+/).length<2)return alert('Kamida 2 ta so‘z yozing');practice(null,'Erkin matn',t,free)}}
+function practice(id,q,text,back){stopRec();
+  view('<button id="b" class="g">←</button><h2>'+esc(q)+'</h2><div class="c" style="font-size:18px;line-height:1.7">'+esc(text)+'</div>'
+   +'<div class="row"><button id="pl" class="g">🔊 Namuna</button><button id="sl" class="g">🐢 Sekin</button></div>'
+   +'<button id="mic" class="big">🎙️ Yozib olishni boshlash</button><div class="c" id="live" style="display:none"></div><div id="res"></div>');
+  $('#b').onclick=()=>{stopRec();back()};$('#pl').onclick=()=>say(text,.9);$('#sl').onclick=()=>say(text,.6);
+  const mic=$('#mic');let on=false;
+  mic.onclick=()=>{if(on){stopRec();return}
+    on=true;mic.textContent='⏹ To‘xtatish va tekshirish';mic.className='big rec';$('#res').innerHTML='';const lv=$('#live');lv.style.display='block';lv.textContent='🎙 Tinglayapman… gapiring';
+    const r=listen(true,t=>{lv.textContent='🎙 '+(t||'…')},(t,err)=>{on=false;mic.textContent='🎙️ Qayta yozib olish';mic.className='big';lv.style.display='none';
+      if(!t)return $('#res').innerHTML='<div class="c">Ovoz eshitilmadi. Mikrofonga yaqinroq va aniqroq ayting.</div>';result(id,text,t)});
+    if(!r){on=false;mic.textContent='🎙️ Yozib olishni boshlash';mic.className='big'}}}
+async function result(id,text,heard){const E=DX.norm(text),T=DX.norm(heard),ops=DX.align(E,T);
+  const ok=ops.filter(o=>o.k==='ok').length,score=Math.round(ok/E.length*100);
+  const bad=ops.filter(o=>o.k==='sub'||o.k==='miss');const uniq=[...new Map(bad.map(o=>[o.e,o])).values()];
+  if(id)saveRes(id,score,uniq.map(o=>o.e));else saveRes('free',score,uniq.map(o=>o.e));
+  const col=score>=85?'#16a34a':score>=60?'#f59e0b':'#dc2626',verdict=score>=85?'Ajoyib! Talaffuzingiz aniq 👏':score>=60?'Yomon emas, lekin ba’zi so‘zlar noaniq chiqdi.':'Ko‘proq mashq kerak — sekinroq va aniqroq ayting.';
+  $('#res').innerHTML='<h3>📊 Natija: '+score+'%</h3><div class="bar"><i style="width:'+score+'%;background:'+col+'"></i></div><p>'+verdict+' <small>('+ok+'/'+E.length+' so‘z aniq tushunildi)</small></p>'
+   +'<div class="c" style="line-height:2">'+ops.filter(o=>o.k!=='extra').map(o=>o.k==='ok'?'<span class="w ok">'+esc(o.e)+'</span>':'<span class="w no">'+esc(o.e)+'<small>'+(o.k==='sub'?'eshitildi: '+esc(o.t):'aytilmadi')+'</small></span>').join(' ')+'</div>'
+   +'<small>Siz aytgan matn: “'+esc(heard)+'”</small>'
+   +(uniq.length?'<h3>🔍 Xatolar tahlili ('+uniq.length+' ta so‘z)</h3>'+uniq.map((o,i)=>'<div class="c" data-u="'+i+'"><div class="row" style="justify-content:space-between"><span style="font-size:18px"><b>'+esc(o.e)+'</b> <span class="ipa" data-ipa="'+esc(o.e)+'"></span></span><span><button class="g" data-s="'+esc(o.e)+'">🔊</button><button class="g" data-t="'+esc(o.e)+'">🎯 Aytib ko‘rish</button></span></div>'
+     +'<div>'+(o.k==='sub'?'❌ Tizim buni “<b>'+esc(o.t)+'</b>” deb eshitdi — so‘z boshqa so‘zga o‘xshab ketgan.':'❌ Bu so‘z eshitilmadi — juda tez, past yoki aniq aytilmagan.')+'</div>'
+     +'<div style="margin-top:4px">✅ To‘g‘ri aytilishi: <b>'+esc(o.e)+'</b> · bo‘g‘inlar: <b>'+esc(syl(o.e))+'</b></div><ul class="tip">'+tips(o.e).map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="dr"></div></div>').join(''):'<div class="c">Barcha so‘zlar aniq chiqdi! 🎉</div>')
+   +'<button id="again" class="big g" style="margin-top:12px">🔁 Qayta aytish</button>';
+  $('#again').onclick=()=>{$('#mic').scrollIntoView();$('#mic').click()};
+  root.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>say(b.dataset.s,.65));
+  root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>drill(b));
+  root.querySelectorAll('[data-ipa]').forEach(async s=>{const p=await ipa(s.dataset.ipa);if(p)s.textContent=p});
+  window.scrollTo&&0;$('#res').scrollIntoView({behavior:'smooth'})}
+function drill(btn){stopRec();const w=btn.dataset.t,box=btn.closest('.c').querySelector('.dr');box.textContent='🎙 Faqat shu so‘zni ayting…';
+  listen(false,null,(t)=>{const T=DX.norm(t);const okk=T.includes(DX.norm(w)[0]);box.innerHTML=t?(okk?'<span class="w ok">✅ To‘g‘ri! Eshitildi: '+esc(t)+'</span>':'<span class="w no">❌ Eshitildi: “'+esc(t)+'”. Namunani tinglab yana urinib ko‘ring.</span>'):'<span class="mut">Eshitilmadi, qayta urinib ko‘ring.</span>';if(okk){const m=get('pr_miss',{});if(m[w]>1)m[w]--;put('pr_miss',m)}})}
+window.openPron=()=>{if(!window.SPK||!window.DX)return alert('Ma’lumot yuklanmadi');home()};
+})();

@@ -31,7 +31,7 @@ function home(q){q=(q||'').trim().toLowerCase();
   root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>topic(+b.dataset.t))}
 function saved(){const all=ESSAY.flatMap(t=>t.s.flatMap(s=>s.i)),l=star.map(e=>all.find(p=>p[0]===e)).filter(Boolean);
   view('<button id="b" class="g">←</button><h2>⭐ Saqlanganlar</h2>'+(l.map((p,k)=>item(p[0],p[1],k)).join('')||'<p class="mut">Hali bo‘sh. G‘oyadagi ☆ tugmasini bosing.</p>'));$('#b').onclick=()=>home();bind(l)}
-function topic(n){const t=ESSAY.find(x=>x.n===n),list=[];
+function topic(n){const t=ESSAY.find(x=>x.n===n),list=[];{const sn=get('eb_seen',[]);if(!sn.includes(n)){sn.push(n);put('eb_seen',sn);window.pfLog&&window.pfLog('essay')}}
   view('<button id="b" class="g">←</button><button id="hd" class="g">'+(hide?'👁 Tarjimani ko‘rsatish':'🙈 Tarjimani yashirish')+'</button><h2>'+t.n+'. '+esc(t.t)+'</h2><p class="mut">'+esc(t.tu)+'</p>'
    +t.s.map(s=>'<h3>'+esc(s.h)+'<br><small>'+esc(s.hu)+'</small></h3>'+s.i.map(p=>{list.push(p);return item(p[0],p[1],list.length-1)}).join('')).join(''));
   $('#b').onclick=()=>home();$('#hd').onclick=()=>{hide=!hide;put('eb_hide',hide);topic(n)};bind(list)}

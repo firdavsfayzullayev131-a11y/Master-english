@@ -43,3 +43,5 @@ Ingliz tili lug'atini o'rganish uchun ilova (PWA). Telefonga oddiy ilova kabi o'
 - `studio.js`: Login, Studio, Profile, Battle, Gemini
 - `dictation.js` + `dictation-data.js`: Dictation va Shadowing (Part 1–6, har birida 25 mashq)
 - `essay.js` + `essay-data.js`: Essay Bank (Simon Corcoran, 24 mavzu, g‘oyalar + o‘zbekcha tarjima)
+- `profile.js`: Profil (umumiy %, faollik, boshqaruv paneli)
+- `pron.js` + `pron-data.js`: Pronunciation Lab (mikrofon bilan talaffuzni tekshirish)
